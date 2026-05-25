@@ -1,0 +1,66 @@
+{
+  "cover": {
+    "client_name": "Fabrikam",
+    "enhancement_title": "SalesHub API Status Integration",
+    "date_submitted": "2026-05-25",
+    "requester_name": "Alex Chen",
+    "portal_id": "10042",
+    "tfs_id": "TBD"
+  },
+  "change_record": [
+    {
+      "date": "2026-05-25",
+      "version": "1",
+      "author": "Alex Chen",
+      "details": "Initial Spec"
+    }
+  ],
+  "client_requirements": {
+    "enhancement_description": "Fabrikam requires visibility into the live API status of SalesHub third-party connections so that operations staff can identify outages without having to contact Contoso support. The current SalesHub console does not surface upstream API health, which has caused customer-impacting incidents to go undetected during reconciliation runs.",
+    "requirements": [
+      "Display the current up/down status of every configured SalesHub third-party API on the SalesHub home screen.",
+      "Surface the last successful response timestamp and the latest error message for any API in the degraded state.",
+      "Refresh status automatically every 60 seconds without requiring user action.",
+      "Allow operations staff to acknowledge a known outage so that the alert state is suppressed until the API returns to healthy."
+    ],
+    "additional_considerations": [
+      "The status indicator must respect the existing SalesHub role permissions. Users without the Operations role should see the indicator but not the acknowledge action.",
+      "Status data should be cached server-side for 30 seconds to avoid hammering upstream APIs when many users have SalesHub open."
+    ]
+  },
+  "client_proposed_solution": {
+    "modules_impacted": ["SalesHub"],
+    "solution_description": "Add a status panel to the top right of the SalesHub home screen showing each configured API and a colored indicator. Clicking an indicator opens a side drawer with the last response time, error history, and an acknowledge button."
+  },
+  "vendor_proposed_solution": {
+    "modules_impacted": ["SalesHub", "Wire Templates"],
+    "solution_description": "Implement a server-side health-check service that polls each registered third-party API on a 30-second interval, persists the result to a new `api_status_snapshot` table, and exposes the latest snapshot via a new SalesHub endpoint. The SalesHub front-end polls this endpoint every 60 seconds and renders the panel as described. Wire Templates is impacted because it shares the same connector registry; the health-check service reuses that registry to discover which APIs to poll.",
+    "matches_client": false
+  },
+  "design_proposal": {
+    "has_ui_changes": true,
+    "narrative": "A horizontal status panel anchored top-right of the SalesHub home screen displays one circular indicator per configured API: green for healthy, amber for degraded, red for down. Each indicator carries a tooltip with the API name and last-checked timestamp. Clicking an indicator slides in a right-hand drawer (~480px wide) that lists the last successful response time, the latest error payload, and an Acknowledge button visible only to users with the Operations role."
+  },
+  "technical_requirements": {
+    "narrative": "A new background service `ApiHealthCheckWorker` runs on the SalesHub application server and polls each connector from the existing connector registry every 30 seconds. Each poll result is written to a new `api_status_snapshot` table indexed by connector ID and timestamp. A new endpoint `GET /saleshub/api/status` returns the latest snapshot per connector. Schema migration adds the `api_status_snapshot` table and a `last_status_ack_at` column on the existing `connector` table.",
+    "third_party": []
+  },
+  "workflow": {
+    "narrative": "Operations staff open the SalesHub home screen and see the live status panel render immediately from cached data. They can monitor passively, drill into a degraded API for diagnostic detail, and acknowledge known outages to suppress alerts.",
+    "steps": [
+      "User opens the SalesHub home screen.",
+      "Front-end fetches the latest snapshot from `GET /saleshub/api/status` and renders the indicator panel.",
+      "Front-end refreshes the snapshot every 60 seconds.",
+      "User clicks a non-green indicator to open the diagnostic drawer.",
+      "Operations-role user clicks Acknowledge; the back-end records the acknowledgement and suppresses alerts until the API returns to healthy."
+    ]
+  },
+  "testing_criteria": [
+    "When all configured APIs return 200 within their timeout, every indicator in the SalesHub status panel renders green.",
+    "When an API returns 500, its indicator renders red within 60 seconds and the diagnostic drawer shows the error response body.",
+    "Acknowledging a degraded API suppresses the red indicator and shows an Acknowledged badge until the next healthy poll.",
+    "Users without the Operations role see indicators but no Acknowledge button.",
+    "Closing and reopening the SalesHub home screen renders the status panel in under 500ms from cached data."
+  ],
+  "screenshots": []
+}
