@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+~$*.docx
+~$*.xlsx
+.DS_Store
+Thumbs.db
