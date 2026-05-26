@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0 — 2026-05-25
+- First marketplace release.
+- Five-phase interview: brain dump → auto-mapping → strict section confirmation → final review → generation.
+- Generates .docx matching Contoso Specification Document Template with Woodgrove Bank narrative voice.
+- No-blanks validator covers all spec Section 6 rules (27 unit tests).
+- Real-ticket calibration completed against Tickets 10042, 10043, 10077.
+
 ## Calibration Notes — 2026-05-25
 
 Dry-run calibration against two real prior tickets:

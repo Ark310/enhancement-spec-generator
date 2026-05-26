@@ -1,6 +1,6 @@
 {
   "name": "spec-generator",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Interview-driven generator for Contoso enhancement specification documents.",
   "owner": "abdulraqeebkhatri310@gmail.com",
   "requires": {

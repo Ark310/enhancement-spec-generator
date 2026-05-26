@@ -6,6 +6,18 @@ Invoke with `/spec` inside Claude Code. The skill conducts a hybrid interview (b
 
 See `docs/superpowers/specs/2026-05-25-spec-generator-design.md` for the design spec.
 
+## Install
+
+From inside Claude Code:
+```
+/plugin install spec-generator
+```
+
+After install, invoke `/spec` to start the interview.
+
+## Updating
+Only the plugin owner (abdulraqeebkhatri310@gmail.com) can publish. Team members receive updates automatically on the next plugin sync.
+
 ## Distribution
 Published to the Contoso enterprise plugin marketplace. Only the plugin owner can publish new versions; team members install and consume.
 
