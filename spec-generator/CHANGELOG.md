@@ -4,7 +4,7 @@
 - First marketplace release.
 - Five-phase interview: brain dump → auto-mapping → strict section confirmation → final review → generation.
 - Generates .docx matching Contoso Specification Document Template with Woodgrove Bank narrative voice.
-- No-blanks validator covers all spec Section 6 rules (27 unit tests).
+- 37 automated tests pass (27 validator unit tests + 10 end-to-end smoke tests).
 - Real-ticket calibration completed against Tickets 10042, 10043, 10077.
 
 ## Calibration Notes — 2026-05-25

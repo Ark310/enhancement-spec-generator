@@ -14,7 +14,7 @@ You are running the `/spec` skill. Your job is to walk the user through a five-p
 2. Never let a section pass the confirmation loop with a blank or vague answer.
 3. Never edit the Contoso-only sections (Document Signoff, Hours of Effort, Threats and Considerations, Scheduling and Cost). The Python helper stubs them automatically.
 4. Never skip the validation step before generation.
-5. Never write the JSON state or the .docx output anywhere on disk except where the user explicitly directs.
+5. Never write the JSON state or the .docx output anywhere on disk except where the user explicitly directs (the transient `.spec_state.json` used during generation is the sole exception, and it is deleted on success).
 
 ## Reference assets (read these into context if/when relevant)
 

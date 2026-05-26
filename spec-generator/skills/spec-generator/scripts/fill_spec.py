@@ -371,7 +371,14 @@ def _fill_testing_protocol(doc, criteria):
 def _append_screenshots(doc, items):
     # normalize() in _main() already filters missing files; this guards
     # callers who invoke fill() directly without calling normalize() first.
-    items = [s for s in (items or []) if os.path.exists(s.get("file_path", ""))]
+    filtered = []
+    for s in (items or []):
+        path = s.get("file_path", "")
+        if os.path.exists(path):
+            filtered.append(s)
+        else:
+            print(f"INFO: screenshot skipped — file not found: {path!r}", file=sys.stderr)
+    items = filtered
     if not items:
         return
     doc.add_paragraph("Screenshots / Mockups", style="Heading 1")

@@ -4,8 +4,6 @@ Claude Code plugin that turns a brain dump into a Contoso enhancement specificat
 
 Invoke with `/spec` inside Claude Code. The skill conducts a hybrid interview (brain dump → strict section-by-section confirmation) and emits a `.docx` matching the Contoso Specification Document Template.
 
-See `docs/superpowers/specs/2026-05-25-spec-generator-design.md` for the design spec.
-
 ## Install
 
 From inside Claude Code:
