@@ -1,9 +1,10 @@
+import copy
 import json
 from pathlib import Path
 
 import pytest
 
-from validate_spec import ValidationError, validate
+from validate_spec import ValidationError, normalize, validate
 
 GOLDEN_PATH = Path(__file__).parent.parent / "assets" / "example_spec_input.json"
 
@@ -41,6 +42,19 @@ def test_portal_id_empty_string_fails(golden):
         validate(golden)
 
 
+# M5 — cover field regression tests
+def test_missing_date_submitted_fails(golden):
+    golden["cover"]["date_submitted"] = ""
+    with pytest.raises(ValidationError, match="date_submitted"):
+        validate(golden)
+
+
+def test_missing_requester_name_fails(golden):
+    golden["cover"]["requester_name"] = ""
+    with pytest.raises(ValidationError, match="requester_name"):
+        validate(golden)
+
+
 def test_change_record_empty_fails(golden):
     golden["change_record"] = []
     with pytest.raises(ValidationError, match="change_record"):
@@ -49,6 +63,13 @@ def test_change_record_empty_fails(golden):
 
 def test_change_record_entry_missing_author_fails(golden):
     golden["change_record"][0]["author"] = ""
+    with pytest.raises(ValidationError, match="change_record"):
+        validate(golden)
+
+
+# M2 — type-check change_record entries
+def test_change_record_non_dict_entry_fails(golden):
+    golden["change_record"] = ["not a dict"]
     with pytest.raises(ValidationError, match="change_record"):
         validate(golden)
 
@@ -96,6 +117,14 @@ def test_vendor_see_above_rejected_when_not_matches(golden):
         validate(golden)
 
 
+# M4 — "see above" bypass requires trailing period
+def test_vendor_see_above_without_period_fails(golden):
+    golden["vendor_proposed_solution"]["solution_description"] = "See above"  # no period
+    golden["vendor_proposed_solution"]["matches_client"] = True
+    with pytest.raises(ValidationError, match="vendor_proposed_solution"):
+        validate(golden)
+
+
 def test_design_proposal_no_ui_changes_narrative_optional(golden):
     golden["design_proposal"]["has_ui_changes"] = False
     golden["design_proposal"]["narrative"] = None
@@ -105,13 +134,20 @@ def test_design_proposal_no_ui_changes_narrative_optional(golden):
 def test_design_proposal_has_ui_changes_requires_narrative(golden):
     golden["design_proposal"]["has_ui_changes"] = True
     golden["design_proposal"]["narrative"] = ""
-    with pytest.raises(ValidationError, match="design_proposal.narrative"):
+    with pytest.raises(ValidationError, match=r"design_proposal\.narrative"):
         validate(golden)
 
 
 def test_technical_requirements_short_fails(golden):
     golden["technical_requirements"]["narrative"] = "Too short."
-    with pytest.raises(ValidationError, match="technical_requirements.narrative"):
+    with pytest.raises(ValidationError, match=r"technical_requirements\.narrative"):
+        validate(golden)
+
+
+# M1 — workflow.narrative length check
+def test_workflow_narrative_short_fails(golden):
+    golden["workflow"]["narrative"] = "Too short."
+    with pytest.raises(ValidationError, match=r"workflow\.narrative"):
         validate(golden)
 
 
@@ -127,9 +163,23 @@ def test_testing_criteria_empty_fails(golden):
         validate(golden)
 
 
-def test_screenshot_missing_file_dropped(tmp_path, golden):
+# I2 — normalize() drops missing screenshots; validate() is pure
+def test_screenshot_missing_file_dropped_by_normalize(tmp_path, golden):
     fake = tmp_path / "does_not_exist.png"
     golden["screenshots"] = [{"file_path": str(fake), "caption": "fake"}]
-    validate(golden)  # validator drops the entry rather than raising
-    # We assert side-effect: validate() mutates the list in place.
+    normalize(golden)
     assert golden["screenshots"] == []
+    validate(golden)  # should not raise
+
+
+def test_validate_does_not_mutate_state(golden):
+    snapshot = copy.deepcopy(golden)
+    validate(golden)
+    assert golden == snapshot
+
+
+# I1 — explicit None section raises ValidationError, not AttributeError
+def test_explicit_none_section_raises_validation_error(golden):
+    golden["cover"] = None
+    with pytest.raises(ValidationError):
+        validate(golden)

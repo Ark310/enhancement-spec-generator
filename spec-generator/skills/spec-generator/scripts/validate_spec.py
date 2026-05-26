@@ -36,25 +36,35 @@ def _require_str(obj, key, label, *, min_len=1, allow_tbd=False):
         raise ValidationError(f"{label} is too vague: '{val.strip()}'")
 
 
+def normalize(state: dict) -> None:
+    """Mutate state in place to drop entries that should be silently filtered
+    (currently only screenshots whose files don't exist on disk)."""
+    items = state.get("screenshots") or []
+    state["screenshots"] = [s for s in items if os.path.exists(s.get("file_path", ""))]
+
+
 def validate(state: dict) -> None:
-    """Run every no-blanks rule. Raises ValidationError on first failure."""
-    _validate_cover(state.get("cover", {}))
-    _validate_change_record(state.get("change_record", []))
-    _validate_client_requirements(state.get("client_requirements", {}))
+    """Run every no-blanks rule. Raises ValidationError on first failure.
+
+    Does NOT mutate state. Callers that want missing-screenshot filtering
+    should call normalize(state) first."""
+    _validate_cover(state.get("cover") or {})
+    _validate_change_record(state.get("change_record") or [])
+    _validate_client_requirements(state.get("client_requirements") or {})
     _validate_proposed_solution(
-        state.get("client_proposed_solution", {}),
+        state.get("client_proposed_solution") or {},
         "client_proposed_solution",
     )
-    ds = state.get("vendor_proposed_solution", {})
+    ds = state.get("vendor_proposed_solution") or {}
     _validate_proposed_solution(
         ds, "vendor_proposed_solution",
         allow_see_above=bool(ds.get("matches_client")),
     )
-    _validate_design_proposal(state.get("design_proposal", {}))
-    _validate_technical_requirements(state.get("technical_requirements", {}))
-    _validate_workflow(state.get("workflow", {}))
-    _validate_testing_criteria(state.get("testing_criteria", []))
-    _validate_screenshots(state.get("screenshots", []))
+    _validate_design_proposal(state.get("design_proposal") or {})
+    _validate_technical_requirements(state.get("technical_requirements") or {})
+    _validate_workflow(state.get("workflow") or {})
+    _validate_testing_criteria(state.get("testing_criteria") or [])
+    _validate_screenshots(state.get("screenshots") or [])
 
 
 def _validate_cover(cover: dict) -> None:
@@ -70,6 +80,8 @@ def _validate_change_record(entries) -> None:
     if not isinstance(entries, list) or len(entries) < 1:
         raise ValidationError("change_record must have at least 1 entry")
     for i, entry in enumerate(entries):
+        if not isinstance(entry, dict):
+            raise ValidationError(f"change_record[{i}] must be an object")
         for field in ("date", "version", "author", "details"):
             if not entry.get(field):
                 raise ValidationError(
@@ -111,6 +123,8 @@ def _validate_proposed_solution(ps: dict, label: str, *, allow_see_above: bool =
     )
     desc = (ps.get("solution_description") or "").strip()
     if allow_see_above and desc.lower() == "see above.":
+        # Canonical form requires the trailing period. Without it, fall through
+        # to the normal length check which will reject as too short.
         return
     _require_str(
         ps, "solution_description", f"{label}.solution_description",
@@ -152,5 +166,10 @@ def _validate_testing_criteria(items) -> None:
 def _validate_screenshots(items: list) -> None:
     if not isinstance(items, list):
         raise ValidationError("screenshots must be a list")
-    # Drop entries whose files don't exist on disk (defense in depth).
-    items[:] = [s for s in items if os.path.exists(s.get("file_path", ""))]
+    # Each remaining entry must point to an existing file (defense in depth;
+    # normalize() should have already filtered, but a caller may have skipped it).
+    for i, s in enumerate(items):
+        if not os.path.exists(s.get("file_path", "")):
+            raise ValidationError(
+                f"screenshots[{i}].file_path does not exist on disk: {s.get('file_path')!r}"
+            )
