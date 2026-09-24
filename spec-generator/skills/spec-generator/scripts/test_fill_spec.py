@@ -5,6 +5,7 @@ import pytest
 from docx import Document
 
 import fill_spec
+import sample_template
 
 ASSETS = Path(__file__).parent.parent / "assets"
 GOLDEN = ASSETS / "example_spec_input.json"
@@ -15,8 +16,11 @@ TEMPLATE = ASSETS / "spec_template.docx"
 def generated(tmp_path):
     with open(GOLDEN, "r", encoding="utf-8") as f:
         state = json.load(f)
+    # Use the organisation's template when installed; otherwise build the
+    # synthetic stand-in (the real template is not shipped in this repo).
+    template = TEMPLATE if TEMPLATE.exists() else sample_template.build(tmp_path / "template.docx")
     out = tmp_path / "smoke.docx"
-    fill_spec.fill(state, TEMPLATE, out)
+    fill_spec.fill(state, template, out)
     return Document(str(out))
 
 
