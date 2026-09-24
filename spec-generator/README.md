@@ -20,7 +20,7 @@ Only the plugin owner (abdulraqeebkhatri310@gmail.com) can publish. Team members
 Published to the Contoso enterprise plugin marketplace. Only the plugin owner can publish new versions; team members install and consume.
 
 ## Local development
-Tests run with pytest from `spec-generator/skills/spec-generator/scripts/`:
+Tests run with pytest from `spec-generator/skills/spec-generator/` (they fall back to a synthetic template when `assets/spec_template.docx` is absent):
 ```
 pytest scripts/test_validate_spec.py -v
 pytest scripts/test_fill_spec.py -v

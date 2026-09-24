@@ -1,11 +1,27 @@
+# Python
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
+*.egg-info/
 .pytest_cache/
 .venv/
 venv/
-*.egg-info/
+env/
+dist/
+build/
+
+# Secrets / local config
+.env
+.env.*
+*.log
+.claude/settings.local.json
+
+# Templates and generated specs (organisation-specific / may hold client data)
+*.docx
 ~$*.docx
 ~$*.xlsx
+.spec_state.json
+spec-generator/skills/spec-generator/examples/
+
+# OS
 .DS_Store
 Thumbs.db
