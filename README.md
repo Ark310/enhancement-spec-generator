@@ -9,6 +9,10 @@ A Claude Code plugin that turns a messy brain dump (ticket text, client emails, 
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 ![Built with Claude Code](https://img.shields.io/badge/Built%20with-Claude%20Code-D97757)
 
+<!-- showcase:banner:start -->
+> 🧭 Part of **Abdul Raqeeb Khatri's portfolio**: [📂 Hub](https://github.com/Ark310/portfolio) · [🌐 Site](https://ark310.github.io) · [💼 Experience](https://github.com/Ark310/experience)
+<!-- showcase:banner:end -->
+
 ## Overview
 
 In a software-services team, every client enhancement request needs a written specification before it can be estimated and scheduled. Writing those specs by hand meant copying fields from a request form into a Word template, rewriting rough notes into consistent prose, and chasing down the fields that were left blank. The result varied a lot from author to author.
@@ -16,6 +20,20 @@ In a software-services team, every client enhancement request needs a written sp
 This plugin adds a `/spec` slash command to Claude Code. It runs a strict, five-phase interview, refuses to move on while any section is blank or vague, and then hands a validated JSON state to a small Python engine that fills the organisation's Word template, table by table and heading by heading.
 
 The split is deliberate: **Claude handles the conversation and the prose, Python handles the document.** The `.docx` output is deterministic and tested, and the LLM never edits the Word file directly.
+
+<!-- showcase:why-impact:start -->
+## 💡 Why I Built It
+
+Every client enhancement request needed a written spec before it could be estimated. Writing them by hand meant copying fields into a Word template and chasing blanks, and the quality varied from author to author.
+
+## 📈 Impact
+
+- A strict five-phase interview refuses to move on while any section is blank or vague, so every spec comes out complete.
+- Claude handles the conversation and prose while tested Python fills the organisation's Word template deterministically, so the file format is never left to the LLM.
+- Designed, built, calibrated against real tickets and released as v1.0.0 in about two working days.
+
+`37 tests` · `v1.0.0 in ~2 days`
+<!-- showcase:why-impact:end -->
 
 ## Features
 
@@ -148,6 +166,14 @@ The whole plugin was designed, built, calibrated and released as v1.0.0 in about
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+<!-- showcase:footer:start -->
+---
+
+<p align="center"><a href="https://github.com/Ark310/portfolio">← Back to the portfolio hub</a> · <a href="https://ark310.github.io">Interactive site</a> · <a href="https://github.com/Ark310/experience">Experience</a></p>
+
+**Related projects:** [Knowledge Base Assistant](https://github.com/Ark310/knowledge-base-assistant) · [BLNS: Sanctions Screening RAG](https://github.com/Ark310/blns-sanctions-screening-rag) · [Local LLM Setup](https://github.com/Ark310/local-llm-setup)
+<!-- showcase:footer:end -->
 
 ## Author
 
